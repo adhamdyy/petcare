@@ -28,20 +28,20 @@ function createPetCard(pet) {
   const card = createElement('article', null, 'pet-card');
   card.appendChild(createElement('h3', pet.name));
 
-  const details = [pet.species, pet.breed, pet.age !== null ? pet.age + ' years' : null]
+  const details = [pet.species, pet.breed, pet.age !== null ? formatAge(pet.age) : null]
     .filter((value) => value)
     .join(' · ');
   card.appendChild(createElement('div', details || 'No details yet', 'details'));
 
-  if (pet.notes) card.appendChild(createElement('p', pet.notes));
+  if (pet.notes) card.appendChild(createElement('p', pet.notes, 'notes'));
 
   const actions = createElement('div', null, 'form-actions');
 
-  const openLink = createElement('a', 'Records & reminders', 'button button-small');
+  const openLink = createElement('a', 'Medical records', 'button button-secondary button-small');
   openLink.href = '/pet.html?id=' + pet.id;
   actions.appendChild(openLink);
 
-  actions.appendChild(createButton('Edit', 'button-secondary button-small', () => startEdit(pet)));
+  actions.appendChild(createButton('Edit', 'button-quiet button-small', () => startEdit(pet)));
   actions.appendChild(createButton('Delete', 'button-danger button-small', () => deletePet(pet)));
   card.appendChild(actions);
   return card;
@@ -70,12 +70,12 @@ function resetForm() {
 }
 
 async function deletePet(pet) {
-  if (!confirm('Delete ' + pet.name + '? Its appointments, records and reminders will also be deleted.')) {
+  if (!confirm('Delete ' + pet.name + '? It will no longer appear in your pets or appointments.')) {
     return;
   }
   try {
     await api('DELETE', '/pets/' + pet.id);
-    showMessage('message', pet.name + ' was deleted.', 'success');
+    showMessage('message', pet.name + ' was deleted', 'success');
     resetForm();
     await loadPets();
   } catch (err) {
@@ -106,10 +106,10 @@ petForm.addEventListener('submit', async (event) => {
   try {
     if (fields.id.value) {
       await api('PUT', '/pets/' + fields.id.value, pet);
-      showMessage('message', 'Pet updated.', 'success');
+      showMessage('message', 'Pet updated', 'success');
     } else {
       await api('POST', '/pets', pet);
-      showMessage('message', pet.name + ' was added.', 'success');
+      showMessage('message', pet.name + ' was added', 'success');
     }
     resetForm();
     await loadPets();

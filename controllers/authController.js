@@ -1,6 +1,5 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const crypto = require('crypto');
 const { get, run } = require('../database/db');
 const { isNonEmptyString, isValidEmail, isStrongPassword } = require('../utils/validation');
 const { logAuthEvent } = require('../utils/authLogger');
@@ -65,21 +64,20 @@ async function login(req, res) {
     return res.status(401).json({ error: 'Invalid credentials' });
   }
 
-  const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
-    expiresIn: SESSION_HOURS + 'h'
-  });
-  const csrfToken = crypto.randomBytes(32).toString('hex');
+  const token = jwt.sign(
+    { id: user.id, username: user.username, email: user.email, role: user.role },
+    process.env.JWT_SECRET,
+    { expiresIn: SESSION_HOURS + 'h' }
+  );
 
   res.cookie('token', token, { ...cookieOptions, httpOnly: true });
-  res.cookie('csrfToken', csrfToken, { ...cookieOptions, httpOnly: false });
 
   logAuthEvent(req, 'LOGIN_SUCCESS', cleanEmail);
-  res.json({ message: 'Login successful', token: token, csrfToken: csrfToken });
+  res.json({ message: 'Login successful', token: token });
 }
 
 function logout(req, res) {
   res.clearCookie('token', { ...cookieOptions, httpOnly: true });
-  res.clearCookie('csrfToken', cookieOptions);
   logAuthEvent(req, 'LOGOUT', null);
   res.json({ message: 'Logged out' });
 }

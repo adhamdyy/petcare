@@ -19,7 +19,7 @@ loginForm.addEventListener('submit', async (event) => {
   button.disabled = true;
 
   try {
-    // The server answers with Set-Cookie headers (token + csrfToken).
+    // The server answers with a Set-Cookie header that holds the login token.
     // We do not save the token anywhere ourselves.
     await api('POST', '/auth/login', { email: email, password: password });
     window.location.href = '/dashboard.html';

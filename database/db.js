@@ -34,8 +34,6 @@ function all(sql, params = []) {
 }
 
 async function initDb() {
-  await run('PRAGMA foreign_keys = ON');
-
   await run(`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -55,7 +53,8 @@ async function initDb() {
       breed TEXT,
       age INTEGER,
       notes TEXT,
-      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+      is_active INTEGER NOT NULL DEFAULT 1,
+      FOREIGN KEY (user_id) REFERENCES users(id)
     )
   `);
 
@@ -68,8 +67,8 @@ async function initDb() {
       type TEXT NOT NULL,
       notes TEXT,
       status TEXT NOT NULL DEFAULT 'scheduled' CHECK (status IN ('scheduled', 'completed', 'cancelled')),
-      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-      FOREIGN KEY (pet_id) REFERENCES pets(id) ON DELETE CASCADE
+      FOREIGN KEY (user_id) REFERENCES users(id),
+      FOREIGN KEY (pet_id) REFERENCES pets(id)
     )
   `);
 
@@ -81,22 +80,8 @@ async function initDb() {
       record_type TEXT NOT NULL,
       record_date TEXT NOT NULL,
       details TEXT,
-      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-      FOREIGN KEY (pet_id) REFERENCES pets(id) ON DELETE CASCADE
-    )
-  `);
-
-  await run(`
-    CREATE TABLE IF NOT EXISTS reminders (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      user_id INTEGER NOT NULL,
-      pet_id INTEGER NOT NULL,
-      title TEXT NOT NULL,
-      due_date TEXT NOT NULL,
-      notes TEXT,
-      is_done INTEGER NOT NULL DEFAULT 0 CHECK (is_done IN (0, 1)),
-      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-      FOREIGN KEY (pet_id) REFERENCES pets(id) ON DELETE CASCADE
+      FOREIGN KEY (user_id) REFERENCES users(id),
+      FOREIGN KEY (pet_id) REFERENCES pets(id)
     )
   `);
 }

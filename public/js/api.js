@@ -10,8 +10,7 @@ function getCookie(name) {
 
 // Sends a JSON request to the backend and returns the parsed JSON response.
 // The login token is in an HttpOnly cookie, so this code never sees it: the browser
-// attaches it automatically. For requests that change data we copy the csrfToken
-// cookie into the X-CSRF-Token header, which the backend compares with the cookie.
+// attaches it automatically.
 async function api(method, url, body) {
   const options = {
     method: method,
@@ -22,11 +21,6 @@ async function api(method, url, body) {
   if (body !== undefined) {
     options.headers['Content-Type'] = 'application/json';
     options.body = JSON.stringify(body);
-  }
-
-  if (method !== 'GET') {
-    const csrfToken = getCookie('csrfToken');
-    if (csrfToken) options.headers['X-CSRF-Token'] = csrfToken;
   }
 
   const response = await fetch(url, options);
@@ -111,12 +105,22 @@ function todayString() {
   return now.getFullYear() + '-' + month + '-' + day;
 }
 
-// "2026-11-03" -> "3 Nov 2026"
+// "2026-11-03" -> "03 Nov 2026" (two-digit day, so dates line up in a column)
 function formatDate(value) {
   const [year, month, day] = value.split('-').map(Number);
   return new Date(year, month - 1, day).toLocaleDateString('en-GB', {
-    day: 'numeric', month: 'short', year: 'numeric'
+    day: '2-digit', month: 'short', year: 'numeric'
   });
+}
+
+// A date shown as a small "stamp", the way dates look everywhere in the app.
+function createStamp(value) {
+  return createElement('span', formatDate(value), 'stamp');
+}
+
+// "1 year", "3 years"
+function formatAge(age) {
+  return age + (age === 1 ? ' year' : ' years');
 }
 
 // Empty text boxes are sent as null so the backend stores "no value" instead of "".

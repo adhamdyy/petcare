@@ -50,22 +50,25 @@ async function loadAppointments() {
 
 function createRow(appointment) {
   const row = createElement('tr');
-  row.appendChild(createElement('td', formatDate(appointment.date)));
+  const dateCell = createElement('td');
+  dateCell.appendChild(createStamp(appointment.date));
+  row.appendChild(dateCell);
   row.appendChild(createElement('td', petNames[appointment.pet_id]));
   row.appendChild(createElement('td', appointment.type));
 
   const statusCell = createElement('td');
-  statusCell.appendChild(createElement('span', appointment.status, 'badge ' + appointment.status));
+  const statusText = appointment.status.charAt(0).toUpperCase() + appointment.status.slice(1);
+  statusCell.appendChild(createElement('span', statusText, 'status ' + appointment.status));
   row.appendChild(statusCell);
 
-  row.appendChild(createElement('td', appointment.notes || ''));
+  row.appendChild(createElement('td', appointment.notes || '', 'notes'));
 
   const actions = createElement('td', null, 'actions');
   if (appointment.status === 'scheduled') {
-    actions.appendChild(createButton('Mark completed', 'button-secondary button-small',
+    actions.appendChild(createButton('Mark completed', 'button-quiet button-small',
       () => setStatus(appointment, 'completed')));
   }
-  actions.appendChild(createButton('Edit', 'button-secondary button-small', () => startEdit(appointment)));
+  actions.appendChild(createButton('Edit', 'button-quiet button-small', () => startEdit(appointment)));
   actions.appendChild(createButton('Delete', 'button-danger button-small', () => deleteAppointment(appointment)));
   row.appendChild(actions);
   return row;
@@ -74,7 +77,7 @@ function createRow(appointment) {
 async function setStatus(appointment, status) {
   try {
     await api('PUT', '/appointments/' + appointment.id, { status: status });
-    showMessage('message', 'Appointment marked as ' + status + '.', 'success');
+    showMessage('message', 'Appointment marked as ' + status, 'success');
     await loadAppointments();
   } catch (err) {
     showMessage('message', err.message, 'error');
@@ -109,7 +112,7 @@ async function deleteAppointment(appointment) {
   if (!confirm('Delete this ' + appointment.type + ' appointment?')) return;
   try {
     await api('DELETE', '/appointments/' + appointment.id);
-    showMessage('message', 'Appointment deleted.', 'success');
+    showMessage('message', 'Appointment deleted', 'success');
     await loadAppointments();
   } catch (err) {
     showMessage('message', err.message, 'error');
@@ -134,11 +137,11 @@ appointmentForm.addEventListener('submit', async (event) => {
   try {
     if (fields.id.value) {
       await api('PUT', '/appointments/' + fields.id.value, appointment);
-      showMessage('message', 'Appointment updated.', 'success');
+      showMessage('message', 'Appointment updated', 'success');
     } else {
       appointment.pet_id = Number(fields.pet.value);
       await api('POST', '/appointments', appointment);
-      showMessage('message', 'Appointment booked.', 'success');
+      showMessage('message', 'Appointment booked', 'success');
     }
     resetForm();
     await loadAppointments();

@@ -1,7 +1,5 @@
 const { get, all, run } = require('../database/db');
-const { isNonEmptyString, isOptionalString, toId, mergeUpdate } = require('../utils/validation');
-
-const PET_FIELDS = ['name', 'species', 'breed', 'age', 'notes'];
+const { isNonEmptyString, isOptionalString, toId } = require('../utils/validation');
 
 // Returns an error message, or null if the pet data is valid.
 function checkPet(pet) {
@@ -17,7 +15,7 @@ function checkPet(pet) {
 }
 
 async function createPet(req, res) {
-  const pet = mergeUpdate({}, req.body, PET_FIELDS);
+  const pet = req.body;
   const error = checkPet(pet);
   if (error) return res.status(400).json({ error });
 
@@ -29,7 +27,10 @@ async function createPet(req, res) {
 }
 
 async function getMyPets(req, res) {
-  const pets = await all('SELECT * FROM pets WHERE user_id = ? ORDER BY id', [req.user.id]);
+  const pets = await all(
+    'SELECT * FROM pets WHERE user_id = ? AND is_active = 1 ORDER BY id',
+    [req.user.id]
+  );
   res.json({ message: 'Pets fetched', pets: pets });
 }
 
@@ -37,10 +38,14 @@ async function updatePet(req, res) {
   const id = toId(req.params.id);
   if (!id) return res.status(400).json({ error: 'Invalid pet id' });
 
-  const existing = await get('SELECT * FROM pets WHERE id = ? AND user_id = ?', [id, req.user.id]);
+  const existing = await get(
+    'SELECT * FROM pets WHERE id = ? AND user_id = ? AND is_active = 1',
+    [id, req.user.id]
+  );
   if (!existing) return res.status(404).json({ error: 'Pet not found' });
 
-  const pet = mergeUpdate(existing, req.body, PET_FIELDS);
+  // Fields sent in the request replace the stored ones; fields not sent stay the same.
+  const pet = { ...existing, ...req.body };
   const error = checkPet(pet);
   if (error) return res.status(400).json({ error });
 
@@ -51,12 +56,16 @@ async function updatePet(req, res) {
   res.json({ message: 'Pet updated' });
 }
 
-// Deleting a pet also deletes its appointments, records and reminders (ON DELETE CASCADE).
+// The pet is not removed from the database. It is marked inactive (is_active = 0),
+// so it disappears from the app but its appointments and records are kept.
 async function deletePet(req, res) {
   const id = toId(req.params.id);
   if (!id) return res.status(400).json({ error: 'Invalid pet id' });
 
-  const result = await run('DELETE FROM pets WHERE id = ? AND user_id = ?', [id, req.user.id]);
+  const result = await run(
+    'UPDATE pets SET is_active = 0 WHERE id = ? AND user_id = ? AND is_active = 1',
+    [id, req.user.id]
+  );
   if (result.changes === 0) return res.status(404).json({ error: 'Pet not found' });
 
   res.json({ message: 'Pet deleted' });

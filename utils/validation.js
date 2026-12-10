@@ -37,21 +37,11 @@ function toId(value) {
   return Number(value);
 }
 
-// For PUT requests: use the new value if it was sent, otherwise keep the stored one.
-function mergeUpdate(existing, body, fields) {
-  const result = {};
-  for (const field of fields) {
-    result[field] = body[field] !== undefined ? body[field] : existing[field];
-  }
-  return result;
-}
-
 module.exports = {
   isNonEmptyString,
   isOptionalString,
   isValidEmail,
   isStrongPassword,
   isValidDate,
-  toId,
-  mergeUpdate
+  toId
 };

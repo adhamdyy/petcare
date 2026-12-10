@@ -1,7 +1,6 @@
 const { get, all, run } = require('../database/db');
-const { isNonEmptyString, isOptionalString, isValidDate, toId, mergeUpdate } = require('../utils/validation');
+const { isNonEmptyString, isOptionalString, isValidDate, toId } = require('../utils/validation');
 
-const APPOINTMENT_FIELDS = ['date', 'type', 'notes', 'status'];
 const STATUSES = ['scheduled', 'completed', 'cancelled'];
 
 function checkAppointment(appointment) {
@@ -18,11 +17,14 @@ async function createAppointment(req, res) {
   const petId = toId(req.body.pet_id);
   if (!petId) return res.status(400).json({ error: 'A valid pet_id is required' });
 
-  const appointment = mergeUpdate({}, req.body, APPOINTMENT_FIELDS);
+  const appointment = req.body;
   const error = checkAppointment(appointment);
   if (error) return res.status(400).json({ error });
 
-  const pet = await get('SELECT id FROM pets WHERE id = ? AND user_id = ?', [petId, req.user.id]);
+  const pet = await get(
+    'SELECT id FROM pets WHERE id = ? AND user_id = ? AND is_active = 1',
+    [petId, req.user.id]
+  );
   if (!pet) return res.status(404).json({ error: 'Pet not found' });
 
   const result = await run(
@@ -33,8 +35,12 @@ async function createAppointment(req, res) {
 }
 
 async function getMyAppointments(req, res) {
+  // Appointments of deleted (inactive) pets are not shown.
   const appointments = await all(
-    'SELECT * FROM appointments WHERE user_id = ? ORDER BY date DESC',
+    `SELECT appointments.* FROM appointments
+     JOIN pets ON pets.id = appointments.pet_id
+     WHERE appointments.user_id = ? AND pets.is_active = 1
+     ORDER BY appointments.date DESC`,
     [req.user.id]
   );
   res.json({ message: 'Appointments fetched', appointments: appointments });
@@ -47,7 +53,8 @@ async function updateAppointment(req, res) {
   const existing = await get('SELECT * FROM appointments WHERE id = ? AND user_id = ?', [id, req.user.id]);
   if (!existing) return res.status(404).json({ error: 'Appointment not found' });
 
-  const appointment = mergeUpdate(existing, req.body, APPOINTMENT_FIELDS);
+  // Fields sent in the request replace the stored ones; fields not sent stay the same.
+  const appointment = { ...existing, ...req.body };
   const error = checkAppointment(appointment);
   if (error) return res.status(400).json({ error });
 

@@ -16,7 +16,7 @@ async function loadUsers(currentUser) {
 
     if (user.id === currentUser.id) {
       // The backend does not allow admins to change their own role.
-      roleCell.appendChild(createElement('span', user.role, 'badge'));
+      roleCell.appendChild(createElement('span', user.role, 'role'));
       actions.appendChild(createElement('span', 'You', 'muted'));
     } else {
       const select = document.createElement('select');
@@ -28,7 +28,7 @@ async function loadUsers(currentUser) {
       }
       select.value = user.role;
       roleCell.appendChild(select);
-      actions.appendChild(createButton('Save', 'button-small', () => saveRole(user, select.value)));
+      actions.appendChild(createButton('Save', 'button-secondary button-small', () => saveRole(user, select.value)));
     }
 
     row.appendChild(roleCell);
@@ -40,7 +40,7 @@ async function loadUsers(currentUser) {
 async function saveRole(user, role) {
   try {
     await api('PUT', '/admin/update-role/' + user.id, { role: role });
-    showMessage('message', user.username + ' is now ' + (role === 'admin' ? 'an admin' : 'a user') + '.', 'success');
+    showMessage('message', user.username + ' is now ' + (role === 'admin' ? 'an admin' : 'a user'), 'success');
   } catch (err) {
     showMessage('message', err.message, 'error');
   }

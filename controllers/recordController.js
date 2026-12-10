@@ -1,7 +1,6 @@
 const { get, all, run } = require('../database/db');
-const { isNonEmptyString, isOptionalString, isValidDate, toId, mergeUpdate } = require('../utils/validation');
+const { isNonEmptyString, isOptionalString, isValidDate, toId } = require('../utils/validation');
 
-const RECORD_FIELDS = ['record_type', 'record_date', 'details'];
 
 function checkRecord(record) {
   if (!isNonEmptyString(record.record_type, 50)) return 'record_type is required (max 50 characters)';
@@ -14,11 +13,14 @@ async function addRecord(req, res) {
   const petId = toId(req.body.pet_id);
   if (!petId) return res.status(400).json({ error: 'A valid pet_id is required' });
 
-  const record = mergeUpdate({}, req.body, RECORD_FIELDS);
+  const record = req.body;
   const error = checkRecord(record);
   if (error) return res.status(400).json({ error });
 
-  const pet = await get('SELECT id FROM pets WHERE id = ? AND user_id = ?', [petId, req.user.id]);
+  const pet = await get(
+    'SELECT id FROM pets WHERE id = ? AND user_id = ? AND is_active = 1',
+    [petId, req.user.id]
+  );
   if (!pet) return res.status(404).json({ error: 'Pet not found' });
 
   const result = await run(
@@ -32,7 +34,10 @@ async function getRecordsByPet(req, res) {
   const petId = toId(req.params.petId);
   if (!petId) return res.status(400).json({ error: 'Invalid pet id' });
 
-  const pet = await get('SELECT id FROM pets WHERE id = ? AND user_id = ?', [petId, req.user.id]);
+  const pet = await get(
+    'SELECT id FROM pets WHERE id = ? AND user_id = ? AND is_active = 1',
+    [petId, req.user.id]
+  );
   if (!pet) return res.status(404).json({ error: 'Pet not found' });
 
   const records = await all(
@@ -49,7 +54,8 @@ async function updateRecord(req, res) {
   const existing = await get('SELECT * FROM medical_records WHERE id = ? AND user_id = ?', [id, req.user.id]);
   if (!existing) return res.status(404).json({ error: 'Record not found' });
 
-  const record = mergeUpdate(existing, req.body, RECORD_FIELDS);
+  // Fields sent in the request replace the stored ones; fields not sent stay the same.
+  const record = { ...existing, ...req.body };
   const error = checkRecord(record);
   if (error) return res.status(400).json({ error });
 

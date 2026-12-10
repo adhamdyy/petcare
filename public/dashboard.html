@@ -10,7 +10,7 @@
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a class="logo" href="/dashboard.html">Pet<span>Care</span></a>
+      <a class="logo" href="/dashboard.html">PetCare</a>
       <nav class="main-nav">
         <a href="/dashboard.html" aria-current="page">Dashboard</a>
         <a href="/pets.html">My Pets</a>
@@ -19,15 +19,18 @@
       </nav>
       <div class="header-user">
         <span id="header-username"></span>
-        <button type="button" id="theme-button" class="button-secondary button-small">Theme</button>
-        <button type="button" id="logout-button" class="button-secondary button-small">Log out</button>
+        <button type="button" id="theme-button" class="button-quiet button-small">Theme</button>
+        <button type="button" id="logout-button" class="button-quiet button-small">Log out</button>
       </div>
     </div>
   </header>
 
   <main>
     <div class="page-title">
-      <h1 id="welcome">Dashboard</h1>
+      <div>
+        <h1>Overview</h1>
+        <p class="subtitle" id="subtitle"></p>
+      </div>
       <a class="button" href="/appointments.html">Book an appointment</a>
     </div>
 
@@ -35,19 +38,19 @@
 
     <div class="stats">
       <div class="stat"><span class="number" id="stat-pets">0</span><span class="label">Pets</span></div>
-      <div class="stat"><span class="number" id="stat-upcoming">0</span><span class="label">Upcoming appointments</span></div>
-      <div class="stat"><span class="number" id="stat-open">0</span><span class="label">Open reminders</span></div>
-      <div class="stat"><span class="number" id="stat-overdue">0</span><span class="label">Overdue reminders</span></div>
+      <div class="stat lead"><span class="number" id="stat-upcoming">0</span><span class="label">Upcoming appointments</span></div>
+      <div class="stat"><span class="number" id="stat-completed">0</span><span class="label">Completed appointments</span></div>
+      <div class="stat"><span class="number" id="stat-cancelled">0</span><span class="label">Cancelled appointments</span></div>
     </div>
 
-    <div class="grid-2">
+    <div class="split">
       <section class="card">
         <h2>Upcoming appointments</h2>
         <ul id="upcoming-list" class="item-list"></ul>
       </section>
       <section class="card">
-        <h2>Open reminders</h2>
-        <ul id="reminder-list" class="item-list"></ul>
+        <h2>My pets</h2>
+        <ul id="pet-list" class="item-list"></ul>
       </section>
     </div>
   </main>
