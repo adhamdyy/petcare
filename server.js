@@ -19,6 +19,10 @@ if (!process.env.JWT_SECRET) {
 
 const app = express();
 
+// Railway (like most hosts) puts a proxy in front of the app. This makes req.ip the real
+// visitor's IP address, which the rate limiter and the login log both use.
+app.set('trust proxy', 1);
+
 // Only the frontend origin in CLIENT_ORIGIN may call the API from a browser.
 // If it is not set, cross-origin browser requests are not allowed at all.
 app.use(cors({ origin: process.env.CLIENT_ORIGIN || false, credentials: true }));
